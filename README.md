@@ -1,3 +1,49 @@
+# Jawaban Eksperimen Praktikum 6: SiPerpus MVC
+## Eksperimen 1: Mengganti `denganContoh()` menjadi `new BukuDaoMemori()`
+
+**Yang tampil:** tabel kosong dan status bar menampilkan "Menampilkan 0 buku". `denganContoh()` adalah method static yang membuat DAO lalu mengisinya dengan lima buku contoh, sedangkan `new BukuDaoMemori()` hanya membuat DAO dengan daftar kosong.
+
+**Kelas yang diubah:** hanya `AplikasiBuku`, karena di sanalah DAO dibuat. `BukuController`, `PanelBuku`, dan kelas lain tidak perlu diubah karena hanya mengenal interface `BukuDao`.
+
+## Eksperimen 2: Menambahkan buku berkode `PBO-001`
+
+Input lolos validasi format di `DialogBuku`. Setelah itu `BukuController.tambah()` memanggil `dao.cariKode("PBO-001")` dan hasilnya tidak `null`, karena kode itu sudah dipakai buku *Core Java Fundamentals*. Muncul pesan "Kode PBO-001 sudah dipakai buku lain."
+
+Setelah pesan ditutup, dialog muncul kembali dengan isian sebelumnya (kode, judul, penulis, tahun, dan stok) masih terisi. Penyebabnya, perulangan `while (true)` di controller memanggil `view.tampilkanDialog("Tambah Buku", isian)` dengan `isian` dari input terakhir sebagai buku awal. Pengguna cukup mengganti kode tanpa mengetik ulang. Perulangan berhenti jika kode unik atau pengguna menekan Batal (hasil `null`).
+
+## Eksperimen 3: Memindahkan `dao.hapus` ke dalam `PanelBuku`
+
+**Kelas yang harus diimpor:** `id.ac.uniska.pbo2.siperpus.dao.BukuDao`, dan `PanelBuku` perlu atribut atau parameter bertipe `BukuDao`.
+
+**Mengapa melanggar MVC:**
+- Aturan praktis modul: view tidak memanggil DAO secara langsung. View hanya menyusun komponen dan menampilkan data.
+- Controller seharusnya menjadi penghubung view dan model. Jika view mengakses DAO sendiri, tanggung jawab tercampur seperti pada JFrame Form di Pertemuan 3 sampai 7.
+- `PanelBuku` menjadi bergantung pada lapisan data, sehingga sulit dipakai ulang atau diuji tanpa DAO, dan perubahan cara penyimpanan berisiko ikut mengubah kode tampilan.
+
+## Eksperimen 4: Menambahkan `List<Buku> stokHabis();` pada `BukuDao`
+
+**Kelas yang langsung gagal dikompilasi:** `BukuDaoMemori`. Kelas ini `implements BukuDao`, dan kelas konkret wajib mengimplementasikan semua method abstract dari interface. Karena `stokHabis()` belum diimplementasikan, compiler menampilkan error bahwa `BukuDaoMemori` harus mengimplementasikan method tersebut atau dideklarasikan `abstract`.
+
+`BukuController`, `PanelBuku`, dan `AplikasiBuku` tetap dapat dikompilasi karena tidak memakai method baru itu. Setiap implementasi lain dari `BukuDao` (misalnya `BukuDaoJdbc` di Pertemuan 12) juga akan gagal dikompilasi sampai method tersebut ditulis. Inilah fungsi interface sebagai kontrak: semua implementasi dipaksa konsisten.
+
+## Eksperimen 5: Menambahkan tombol Cetak tanpa event
+
+**Kelas yang diubah:** `BukuController`.
+
+Langkahnya:
+1. `PanelBuku` hanya ditambah getter `getCetakButton()`, sama seperti getter tombol lain.
+2. `BukuController` memasang listener di konstruktor, misalnya `view.getCetakButton().addActionListener(e -> cetak());`, lalu menulis method `cetak()` yang mengambil data dari DAO.
+
+**Mengapa bukan `PanelBuku`:** aksi mencetak adalah tanggapan terhadap tindakan pengguna yang melibatkan pengambilan data dan keputusan alur, dan itu tanggung jawab controller. View hanya menyusun komponen dan menampilkan data. Dengan listener dipasang di controller, `PanelBuku` tetap bebas dari logika dan akses data.
+
+## Penggunaan AI
+
+AI claude
+Digunakan Untuk Membantu menjawab eksperimen saja dan menjelaskan beberapa lagkah yang saya kurang pahami
+
+
+
+
 
 # P07-mini-Proyek
 ## Deklarasi Ai
