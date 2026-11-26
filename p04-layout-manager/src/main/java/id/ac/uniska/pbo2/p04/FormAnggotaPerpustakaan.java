@@ -5,7 +5,23 @@
 package id.ac.uniska.pbo2.p04;
 
 import com.formdev.flatlaf.FlatLightLaf;
-
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.text.JTextComponent;
+ 
 /**
  *
  * @author User
@@ -13,7 +29,261 @@ import com.formdev.flatlaf.FlatLightLaf;
 public class FormAnggotaPerpustakaan extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormAnggotaPerpustakaan.class.getName());
-
+ 
+    private static final Color MERAH = new Color(0xD32F2F);
+    private static final String PILIH_PRODI = "Pilih program studi";
+ 
+    // Label pesan kesalahan (muncul tepat di bawah isian)
+    private final JLabel namaError = buatLabelError();
+    private final JLabel npmError = buatLabelError();
+    private final JLabel programError = buatLabelError();
+    private final JLabel emailHpError = buatLabelError();
+    private final JLabel alamatError = buatLabelError();
+    private final JLabel setujuError = buatLabelError();
+ 
+    // Ringkasan di bawah form: "N isian perlu diperbaiki"
+    private final JLabel ringkasanLabel = new JLabel();
+ 
+    private int baris = 0;
+ 
+    private static JLabel buatLabelError() {
+        JLabel l = new JLabel();
+        l.setForeground(MERAH);
+        l.setFont(l.getFont().deriveFont(Font.PLAIN, 11f));
+        l.setVisible(false); // tersembunyi sampai ada kesalahan
+        return l;
+    }
+ 
+    // ------------------------------------------------------------------
+    // Susunan form: tiap isian diikuti satu baris GridBag untuk pesan error
+    // ------------------------------------------------------------------
+    private void susunUlangForm() {
+        formPanel.removeAll();
+        baris = 0;
+ 
+        tambahIsian(namaLabel, namaField, namaError);
+        tambahIsian(npmLabel, npmField, npmError);
+        tambahIsian(programLabel, programCombo, programError);
+ 
+        JPanel jenisPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        jenisPanel.setOpaque(false);
+        jenisPanel.add(mahasiswaRadio);
+        jenisPanel.add(dosenRadio);
+        jenisPanel.add(umumRadio);
+        tambahIsian(anggotaLabel, jenisPanel, null);
+ 
+        tambahIsian(nohpEmailLabel, emailHpField, emailHpError);
+        tambahIsian(alamatLabel, jScrollPane1, alamatError);
+        tambahIsian(persetujuanLabel, setujuCheck, setujuError);
+ 
+        // Ringkasan di kiri, tombol di kanan
+        tombolPane.removeAll();
+        tombolPane.setLayout(new BorderLayout());
+        ringkasanLabel.setForeground(MERAH);
+        JPanel kanan = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        kanan.setOpaque(false);
+        kanan.add(daftarButton);
+        kanan.add(batalButton);
+        tombolPane.add(ringkasanLabel, BorderLayout.WEST);
+        tombolPane.add(kanan, BorderLayout.EAST);
+    }
+ 
+    private void tambahIsian(JLabel label, JComponent isian, JLabel pesan) {
+        int y = baris++;
+ 
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.gridy = y;
+        c.anchor = (isian == jScrollPane1) ? GridBagConstraints.NORTHWEST : GridBagConstraints.WEST;
+        c.insets = new Insets(8, 0, 0, 12);
+        formPanel.add(label, c);
+ 
+        c = new GridBagConstraints();
+        c.gridx = 1;
+        c.gridy = y;
+        c.fill = GridBagConstraints.HORIZONTAL;
+        c.anchor = GridBagConstraints.WEST;
+        c.weightx = 1.0;
+        c.insets = new Insets(8, 0, 0, 0);
+        formPanel.add(isian, c);
+ 
+        if (pesan != null) {
+            c = new GridBagConstraints();
+            c.gridx = 1;
+            c.gridy = baris++;
+            c.fill = GridBagConstraints.HORIZONTAL;
+            c.anchor = GridBagConstraints.WEST;
+            c.insets = new Insets(2, 0, 0, 0);
+            formPanel.add(pesan, c);
+        }
+    }
+ 
+    // ------------------------------------------------------------------
+    // Pendengar: pesan hilang begitu pengguna mulai memperbaiki isian
+    // ------------------------------------------------------------------
+    private void pasangPendengar() {
+        hapusErrorSaatDiubah(namaField, namaField, namaError);
+        hapusErrorSaatDiubah(npmField, npmField, npmError);
+        hapusErrorSaatDiubah(emailHpField, emailHpField, emailHpError);
+        hapusErrorSaatDiubah(alamatArea, jScrollPane1, alamatError);
+ 
+        programCombo.addActionListener(e -> {
+            if (programCombo.getSelectedIndex() > 0) {
+                tampilkanError(programCombo, programError, null);
+                perbaruiRingkasan();
+            }
+        });
+    }
+ 
+    private void hapusErrorSaatDiubah(JTextComponent isian, JComponent kotak, JLabel pesan) {
+        isian.getDocument().addDocumentListener(new DocumentListener() {
+            private void bersih() {
+                if (pesan.isVisible()) {
+                    tampilkanError(kotak, pesan, null);
+                    perbaruiRingkasan();
+                }
+            }
+ 
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                bersih();
+            }
+ 
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                bersih();
+            }
+ 
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                bersih();
+            }
+        });
+    }
+ 
+    // ------------------------------------------------------------------
+    // Validasi
+    // ------------------------------------------------------------------
+    private boolean validasiForm() {
+        List<JComponent> salah = new ArrayList<>(); // urut dari atas ke bawah
+ 
+        String nama = namaField.getText().trim();
+        String npm = npmField.getText().trim();
+        String kontak = emailHpField.getText().trim();
+        String alamat = alamatArea.getText().trim();
+        String prodi = String.valueOf(programCombo.getSelectedItem()).trim();
+ 
+        // 1. WAJIB DIISI: nama
+        cek(namaField, namaField, namaError,
+                nama.isEmpty() ? "Nama lengkap wajib diisi" : null, salah);
+ 
+        // 2. PANJANG: NPM tepat 10 digit angka
+        cek(npmField, npmField, npmError,
+                npm.matches("\\d{10}") ? null : "NPM harus berisi 10 digit angka", salah);
+ 
+        // 3. PILIHAN: program studi
+        cek(programCombo, programCombo, programError,
+                (prodi.isEmpty() || prodi.startsWith("Pilih")) ? "Pilih salah satu program studi" : null, salah);
+ 
+        // 4. FORMAT + RENTANG: email atau nomor HP
+        String errKontak = null;
+        if (kontak.isEmpty()) {
+            errKontak = "Email atau nomor HP wajib diisi";
+        } else if (kontak.contains("@")) {
+            if (!kontak.matches("^[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+$")) {
+                errKontak = "Format email belum benar, contoh: nama@contoh.com";
+            }
+        } else if (!kontak.matches("08\\d{8,11}")) {
+            errKontak = "Nomor HP diawali 08 dan berisi 10 sampai 13 digit";
+        }
+        cek(emailHpField, emailHpField, emailHpError, errKontak, salah);
+ 
+        // 5. WAJIB DIISI + RENTANG: alamat minimal 10 karakter
+        String errAlamat = null;
+        if (alamat.isEmpty()) {
+            errAlamat = "Alamat wajib diisi";
+        } else if (alamat.length() < 10) {
+            errAlamat = "Alamat terlalu singkat, minimal 10 karakter";
+        }
+        cek(jScrollPane1, alamatArea, alamatError, errAlamat, salah);
+ 
+        // 6. PILIHAN: persetujuan harus dicentang
+        cek(setujuCheck, setujuCheck, setujuError,
+                setujuCheck.isSelected() ? null : "Anda harus menyetujui tata tertib perpustakaan", salah);
+ 
+        perbaruiRingkasan(salah.size());
+        sesuaikanUkuran();
+ 
+        if (!salah.isEmpty()) {
+            salah.get(0).requestFocusInWindow(); // fokus ke kesalahan pertama
+            return false;
+        }
+        return true;
+    }
+ 
+    private void cek(JComponent kotak, JComponent fokus, JLabel pesan, String error, List<JComponent> salah) {
+        tampilkanError(kotak, pesan, error);
+        if (error != null) {
+            salah.add(fokus);
+        }
+    }
+ 
+    /** Garis merah (FlatLaf "outline") + pesan tepat di bawah isian. */
+    private void tampilkanError(JComponent kotak, JLabel pesan, String error) {
+        if (error == null) {
+            pesan.setVisible(false);
+            kotak.putClientProperty("JComponent.outline", null);
+        } else {
+            pesan.setText(error);
+            pesan.setVisible(true);
+            kotak.putClientProperty("JComponent.outline", "error");
+        }
+        formPanel.revalidate();
+        formPanel.repaint();
+    }
+ 
+    private void perbaruiRingkasan() {
+        int n = 0;
+        for (JLabel l : new JLabel[]{namaError, npmError, programError, emailHpError, alamatError, setujuError}) {
+            if (l.isVisible()) {
+                n++;
+            }
+        }
+        perbaruiRingkasan(n);
+    }
+ 
+    private void perbaruiRingkasan(int jumlah) {
+        ringkasanLabel.setText(jumlah == 0 ? "" : jumlah + " isian perlu diperbaiki");
+    }
+ 
+    /** Jendela hanya membesar (tidak pernah mengecil) agar pesan error tidak terpotong. */
+    private void sesuaikanUkuran() {
+        Dimension p = getPreferredSize();
+        if (p.height > getHeight() || p.width > getWidth()) {
+            setSize(Math.max(p.width, getWidth()), Math.max(p.height, getHeight()));
+        }
+    }
+ 
+    private void resetForm() {
+        namaField.setText("");
+        npmField.setText("");
+        emailHpField.setText("");
+        alamatArea.setText("");
+        programCombo.setSelectedIndex(0);
+        mahasiswaRadio.setSelected(true);
+        setujuCheck.setSelected(false);
+        npmLabel.setText("NPM");
+ 
+        tampilkanError(namaField, namaError, null);
+        tampilkanError(npmField, npmError, null);
+        tampilkanError(programCombo, programError, null);
+        tampilkanError(emailHpField, emailHpError, null);
+        tampilkanError(jScrollPane1, alamatError, null);
+        tampilkanError(setujuCheck, setujuError, null);
+        perbaruiRingkasan(0);
+ 
+        namaField.requestFocus();
+    }
     /**
      * Creates new form FormAnggotaPerpustakaan
      */
@@ -242,27 +512,28 @@ public class FormAnggotaPerpustakaan extends javax.swing.JFrame {
     setujuCheck.setSelected(false);   // otomatis menonaktifkan simpanButton
     npmLabel.setText("0 dari 10 digit");
     npmField.requestFocus();
+     resetForm();
     }//GEN-LAST:event_batalButtonActionPerformed
 
     private void daftarButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_daftarButtonActionPerformed
-        // TODO add your handling code here:
-         String jenis = "Mahasiswa";
-    if (dosenRadio.isSelected()) {
-        jenis = "Dosen";
-    } else if (umumRadio.isSelected()) {
-        jenis = "Umum";
-    }
+     if (!validasiForm()) {
+    return; // berhenti jika ada yang tidak valid
+}
 
-    String ringkasan = "Nama Lengkap : " + namaField.getText() + "\n"
-                     + "NPM          : " + npmField.getText() + "\n"
-                     + "Program Studi: " + programCombo.getSelectedItem() + "\n"
-                     + "Jenis Anggota: " + jenis + "\n"
-                     + "Email/No.HP  : " + emailHpField.getText() + "\n"
-                     + "Alamat       : " + alamatArea.getText();
+String jenis = mahasiswaRadio.isSelected() ? "Mahasiswa"
+        : dosenRadio.isSelected() ? "Dosen" : "Umum";
 
-    javax.swing.JOptionPane.showMessageDialog(
-        this, ringkasan, "Ringkasan Pendaftaran",
-        javax.swing.JOptionPane.INFORMATION_MESSAGE);
+JOptionPane.showMessageDialog(this,
+        "Pendaftaran berhasil!\n\n"
+        + "Nama    : " + namaField.getText().trim() + "\n"
+        + "NPM     : " + npmField.getText().trim() + "\n"
+        + "Prodi   : " + programCombo.getSelectedItem() + "\n"
+        + "Jenis   : " + jenis + "\n"
+        + "Kontak  : " + emailHpField.getText().trim() + "\n"
+        + "Alamat  : " + alamatArea.getText().trim(),
+        "Sukses", JOptionPane.INFORMATION_MESSAGE);
+
+resetForm();
     }//GEN-LAST:event_daftarButtonActionPerformed
 
     private void npmFieldKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_npmFieldKeyReleased
@@ -272,13 +543,13 @@ public class FormAnggotaPerpustakaan extends javax.swing.JFrame {
     }//GEN-LAST:event_npmFieldKeyReleased
 
     private void formWindowClosing(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosing
-        // TODO add your handling code here:
-          int pilihan = javax.swing.JOptionPane.showConfirmDialog(
-        this, "Yakin ingin menutup aplikasi?", "Konfirmasi",
-        javax.swing.JOptionPane.YES_NO_OPTION);
-    if (pilihan == javax.swing.JOptionPane.YES_OPTION) {
-        System.exit(0);
-    }
+          int pilihan = JOptionPane.showConfirmDialog(
+                this, "Yakin ingin menutup aplikasi?", "Konfirmasi",
+                JOptionPane.YES_NO_OPTION);
+        if (pilihan == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
+    
     }//GEN-LAST:event_formWindowClosing
 
     /**
@@ -286,6 +557,7 @@ public class FormAnggotaPerpustakaan extends javax.swing.JFrame {
      */
     public static void main(String args[]) {
       FlatLightLaf.setup();
+      
         java.awt.EventQueue.invokeLater(() -> new FormAnggotaPerpustakaan().setVisible(true));
     }
 

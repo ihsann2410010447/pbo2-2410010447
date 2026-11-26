@@ -202,10 +202,11 @@ private void aturPilihanTabel() {
         tombolPanel.add(hapusButton);
 
         filterPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
-        tombolPanel.add(filterPanel);
 
         cariField.setColumns(20);
-        tombolPanel.add(cariField);
+        filterPanel.add(cariField);
+
+        tombolPanel.add(filterPanel);
 
         atasPanel.add(tombolPanel, java.awt.BorderLayout.PAGE_END);
 
@@ -214,6 +215,14 @@ private void aturPilihanTabel() {
         tabelPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 12, 0, 12));
         tabelPanel.setLayout(new java.awt.BorderLayout());
 
+        katalogTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+
+            }
+        ));
         tabelScroll.setViewportView(katalogTable);
 
         tabelPanel.add(tabelScroll, java.awt.BorderLayout.CENTER);

@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package id.ac.uniska.pbo2.p08;
+//
+//NAMA:AKBAR IHSAN NUGRAHA
+//NPM:2410010447
 
 /**
  *

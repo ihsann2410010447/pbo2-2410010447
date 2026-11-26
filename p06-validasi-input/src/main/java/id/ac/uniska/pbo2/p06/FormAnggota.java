@@ -16,151 +16,165 @@ import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.UIManager;
+
 /**
  *
  * @author User
  */
 public class FormAnggota extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FormAnggota.class.getName());
 
-    
     private boolean periksaNpm() {
-return tandai(npmField, npmPesanLabel, Validator.npm(npmField.getText()));
-}
-private boolean periksaNama() {
-return tandai(namaField, namaPesanLabel, Validator.nama(namaField.getText()));
-}
-private boolean periksaProdi() {
-String kesalahan = null;
-if (prodiCombo.getSelectedIndex() == 0) {
-kesalahan = "Pilih salah satu program studi";
-}
-return tandai(prodiCombo, prodiPesanLabel, kesalahan);
-}
-private boolean periksaEmail() {
-return tandai(emailField, emailPesanLabel, Validator.email(emailField.getText()));
-}
-private boolean periksaHp() {
-return tandai(hpField, hpPesanLabel, Validator.nomorHp(hpField.getText()));
-}
-/** Menandai isian dengan garis merah dan pesan. Mengembalikan true jika isian valid. */
-private boolean tandai(JComponent isian, JLabel pesan, String kesalahan) {
-isian.putClientProperty("JComponent.outline", (kesalahan == null) ? null : "error");
-pesan.setText((kesalahan == null) ? " " : kesalahan);
-return kesalahan == null;
-}
-private void daftar() {
+        return tandai(npmField, npmPesanLabel, Validator.npm(npmField.getText()));
+    }
+
+    private boolean periksaNama() {
+        return tandai(namaField, namaPesanLabel, Validator.nama(namaField.getText()));
+    }
+
+    private boolean periksaProdi() {
+        String kesalahan = null;
+        if (prodiCombo.getSelectedIndex() == 0) {
+            kesalahan = "Pilih salah satu program studi";
+        }
+        return tandai(prodiCombo, prodiPesanLabel, kesalahan);
+    }
+
+    private boolean periksaEmail() {
+        return tandai(emailField, emailPesanLabel, Validator.email(emailField.getText()));
+    }
+
+    private boolean periksaHp() {
+        return tandai(hpField, hpPesanLabel, Validator.nomorHp(hpField.getText()));
+    }
+
+    /**
+     * Menandai isian dengan garis merah dan pesan. Mengembalikan true jika
+     * isian valid.
+     */
+    private boolean tandai(JComponent isian, JLabel pesan, String kesalahan) {
+        isian.putClientProperty("JComponent.outline", (kesalahan == null) ? null : "error");
+        pesan.setText((kesalahan == null) ? " " : kesalahan);
+        return kesalahan == null;
+    }
+
+    private void daftar() {
 // Semua isian diperiksa agar pengguna melihat seluruh kesalahan sekaligus
-List<JComponent> salah = new ArrayList<>();
-if (!periksaNpm()) {
-salah.add(npmField);
-}
-if (!periksaNama()) {
-salah.add(namaField);
-}
-if (!periksaProdi()) {
-salah.add(prodiCombo);
-}
-if (!periksaEmail()) {
-salah.add(emailField);
-}
-if (!periksaHp()) {
-salah.add(hpField);
-}
-if (!salah.isEmpty()) {
-statusLabel.setText(salah.size() + " isian perlu diperbaiki");
-salah.get(0).requestFocusInWindow(); // arahkan pengguna ke kesalahan pertama
-return;
-}
+        List<JComponent> salah = new ArrayList<>();
+        if (!periksaNpm()) {
+            salah.add(npmField);
+        }
+        if (!periksaNama()) {
+            salah.add(namaField);
+        }
+        if (!periksaProdi()) {
+            salah.add(prodiCombo);
+        }
+        if (!periksaEmail()) {
+            salah.add(emailField);
+        }
+        if (!periksaHp()) {
+            salah.add(hpField);
+        }
+        if (!salah.isEmpty()) {
+            statusLabel.setText(salah.size() + " isian perlu diperbaiki");
+            salah.get(0).requestFocusInWindow(); // arahkan pengguna ke kesalahan pertama
+            return;
+        }
 
-statusLabel.setText(" ");
-String pesan = "Pendaftaran berhasil."
-+ "\n\nNPM: " + npmField.getText()
-+ "\nNama: " + namaField.getText().trim()
-+ "\nJenis anggota: " + jenisAnggota();
-JOptionPane.showMessageDialog(this, pesan, "Pendaftaran Berhasil",
-JOptionPane.INFORMATION_MESSAGE);
-kosongkan();
-}
-private String jenisAnggota() {
-if (dosenRadio.isSelected()) {
-return "Dosen";
-}
-if (umumRadio.isSelected()) {
-return "Umum";
-}
-return "Mahasiswa";
-}
-private void batal() {
+        statusLabel.setText(" ");
+        String pesan = "Pendaftaran berhasil."
+                + "\n\nNPM: " + npmField.getText()
+                + "\nNama: " + namaField.getText().trim()
+                + "\nJenis anggota: " + jenisAnggota();
+        JOptionPane.showMessageDialog(this, pesan, "Pendaftaran Berhasil",
+                JOptionPane.INFORMATION_MESSAGE);
+        kosongkan();
+    }
+
+    private String jenisAnggota() {
+        if (dosenRadio.isSelected()) {
+            return "Dosen";
+        }
+        if (umumRadio.isSelected()) {
+            return "Umum";
+        }
+        return "Mahasiswa";
+    }
+
+    private void batal() {
 // Aksi yang menghapus data meminta konfirmasi terlebih dahulu
-if (adaIsian()) {
-int jawab = JOptionPane.showConfirmDialog(this,
-"Data yang sudah diisi akan dihapus. Lanjutkan?", "Konfirmasi",
-JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (adaIsian()) {
+            int jawab = JOptionPane.showConfirmDialog(this,
+                    "Data yang sudah diisi akan dihapus. Lanjutkan?", "Konfirmasi",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
 
-if (jawab != JOptionPane.YES_OPTION) {
-return;
-}
-}
-kosongkan();
-}
-private boolean adaIsian() {
-return !npmField.getText().isBlank() || !namaField.getText().isBlank()
-|| !emailField.getText().isBlank() || !hpField.getText().isBlank()
-|| !alamatArea.getText().isBlank();
-}
-private void kosongkan() {
-for (JTextField isian : List.of(npmField, namaField, emailField, hpField)) {
-isian.setText("");
-}
-alamatArea.setText("");
-prodiCombo.setSelectedIndex(0);
-mahasiswaRadio.setSelected(true);
-setujuCheck.setSelected(false);
-tandai(npmField, npmPesanLabel, null);
-tandai(namaField, namaPesanLabel, null);
-tandai(prodiCombo, prodiPesanLabel, null);
-tandai(emailField, emailPesanLabel, null);
-tandai(hpField, hpPesanLabel, null);
-statusLabel.setText(" ");
-npmField.requestFocusInWindow();
-}
-/** Merah yang mudah dibaca: lebih gelap di tema terang, lebih terang di tema gelap. */
-static Color warnaKesalahan() {
-return FlatLaf.isLafDark() ? new Color(0xFF8A80) : new Color(0xC62828);
-}
-    
+            if (jawab != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+        kosongkan();
+    }
+
+    private boolean adaIsian() {
+        return !npmField.getText().isBlank() || !namaField.getText().isBlank()
+                || !emailField.getText().isBlank() || !hpField.getText().isBlank()
+                || !alamatArea.getText().isBlank();
+    }
+
+    private void kosongkan() {
+        for (JTextField isian : List.of(npmField, namaField, emailField, hpField)) {
+            isian.setText("");
+        }
+        alamatArea.setText("");
+        prodiCombo.setSelectedIndex(0);
+        mahasiswaRadio.setSelected(true);
+        setujuCheck.setSelected(false);
+        tandai(npmField, npmPesanLabel, null);
+        tandai(namaField, namaPesanLabel, null);
+        tandai(prodiCombo, prodiPesanLabel, null);
+        tandai(emailField, emailPesanLabel, null);
+        tandai(hpField, hpPesanLabel, null);
+        statusLabel.setText(" ");
+        npmField.requestFocusInWindow();
+    }
+
+    /**
+     * Merah yang mudah dibaca: lebih gelap di tema terang, lebih terang di tema
+     * gelap.
+     */
+    static Color warnaKesalahan() {
+        return FlatLaf.isLafDark() ? new Color(0xFF8A80) : new Color(0xC62828);
+    }
+
     /**
      * Creates new form FormAnggota
      */
     public FormAnggota() {
         initComponents();
-        
+
         // Gaya huruf dan placeholder FlatLaf
-judulLabel.putClientProperty("FlatLaf.styleClass", "h2");
-keteranganLabel.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
-dataAnggotaLabel.putClientProperty("FlatLaf.styleClass", "h4");
-kontakLabel.putClientProperty("FlatLaf.styleClass", "h4");
-npmField.putClientProperty("JTextField.placeholderText", "Contoh: 2410010123");
+        judulLabel.putClientProperty("FlatLaf.styleClass", "h2");
+        keteranganLabel.putClientProperty("FlatLaf.style", "foreground: $Label.disabledForeground");
+        dataAnggotaLabel.putClientProperty("FlatLaf.styleClass", "h4");
+        kontakLabel.putClientProperty("FlatLaf.styleClass", "h4");
+        npmField.putClientProperty("JTextField.placeholderText", "Contoh: 2410010123");
 
-
-
-emailField.putClientProperty("JTextField.placeholderText", "nama@contoh.com");
-hpField.putClientProperty("JTextField.placeholderText", "08xxxxxxxxxx");
+        emailField.putClientProperty("JTextField.placeholderText", "nama@contoh.com");
+        hpField.putClientProperty("JTextField.placeholderText", "08xxxxxxxxxx");
 // Label pesan kesalahan: huruf kecil dan warna merah yang mengikuti tema
-for (JLabel pesan : List.of(npmPesanLabel, namaPesanLabel, prodiPesanLabel, emailPesanLabel,
-hpPesanLabel)) {
-pesan.putClientProperty("FlatLaf.styleClass", "small");
-pesan.setForeground(warnaKesalahan());
-}
-statusLabel.setForeground(warnaKesalahan());
-getRootPane().setDefaultButton(daftarButton);
-pack();
-setMinimumSize(getSize());
-setLocationRelativeTo(null);
+        for (JLabel pesan : List.of(npmPesanLabel, namaPesanLabel, prodiPesanLabel, emailPesanLabel,
+                hpPesanLabel)) {
+            pesan.putClientProperty("FlatLaf.styleClass", "small");
+            pesan.setForeground(warnaKesalahan());
+        }
+        statusLabel.setForeground(warnaKesalahan());
+        getRootPane().setDefaultButton(daftarButton);
+        pack();
+        setMinimumSize(getSize());
+        setLocationRelativeTo(null);
     }
-    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -499,45 +513,45 @@ setLocationRelativeTo(null);
     private void npmFieldKeyTyped(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_npmFieldKeyTyped
         // TODO add your handling code here:
         boolean penuh = npmField.getText().length() >= 10
-&& npmField.getSelectedText() == null;
-if (!Character.isDigit(evt.getKeyChar()) || penuh) {
-evt.consume(); // karakter tidak dimasukkan ke isian
-}
+                && npmField.getSelectedText() == null;
+        if (!Character.isDigit(evt.getKeyChar()) || penuh) {
+            evt.consume(); // karakter tidak dimasukkan ke isian
+        }
     }//GEN-LAST:event_npmFieldKeyTyped
 
     private void npmFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_npmFieldFocusLost
         // TODO add your handling code here:
         if (!npmField.getText().isBlank()) {
-periksaNpm();
-}
+            periksaNpm();
+        }
     }//GEN-LAST:event_npmFieldFocusLost
 
     private void namaFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_namaFieldFocusLost
         // TODO add your handling code here:
         if (!namaField.getText().isBlank()) {
-periksaNama();
-}
+            periksaNama();
+        }
     }//GEN-LAST:event_namaFieldFocusLost
 
     private void prodiComboItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_prodiComboItemStateChanged
         // TODO add your handling code here:
         if (evt.getStateChange() == ItemEvent.SELECTED) {
-periksaProdi();
-}
+            periksaProdi();
+        }
     }//GEN-LAST:event_prodiComboItemStateChanged
 
     private void emailFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_emailFieldFocusLost
         // TODO add your handling code here:
         if (!emailField.getText().isBlank()) {
-periksaEmail();
-}
+            periksaEmail();
+        }
     }//GEN-LAST:event_emailFieldFocusLost
 
     private void hpFieldFocusLost(java.awt.event.FocusEvent evt) {//GEN-FIRST:event_hpFieldFocusLost
         // TODO add your handling code here:
         if (!hpField.getText().isBlank()) {
-periksaHp();
-}
+            periksaHp();
+        }
     }//GEN-LAST:event_hpFieldFocusLost
 
     private void setujuCheckItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_setujuCheckItemStateChanged
@@ -560,7 +574,7 @@ periksaHp();
      */
     public static void main(String args[]) {
         FlatLightLaf.setup();
-    
+
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new FormAnggota().setVisible(true));
@@ -606,5 +620,4 @@ periksaHp();
     private javax.swing.JRadioButton umumRadio;
     // End of variables declaration//GEN-END:variables
 
-   
 }

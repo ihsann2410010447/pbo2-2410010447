@@ -4,28 +4,94 @@
  */
 package id.ac.uniska.pbo2.p08;
 
+//NAMA:AKBAR IHSAN NUGRAHA
+//NPM:2410010447
 import com.formdev.flatlaf.FlatLightLaf;
+import java.awt.Color;
+import javax.swing.SwingConstants;
+import javax.swing.table.DefaultTableCellRenderer;
+ 
 
 /**
  *
  * @author User
  */
+
+
 public class RekapNilaiMahasiswa extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(RekapNilaiMahasiswa.class.getName());
 
 
-    
+    MahasiswaTableModel model = new MahasiswaTableModel();
  
     /**
      * Creates new form RekapNilaiMahasiswa
      */
     public RekapNilaiMahasiswa() {
         initComponents();
+         setTitle("Rekap Nilai Mahasiswa");
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        
+        npmField.putClientProperty("JTextField.placeholderText", "10 digit angka");
+        tugasField.putClientProperty("JTextField.placeholderText", "0 sampai 100");
+        utsField.putClientProperty("JTextField.placeholderText", "0 sampai 100");
+        uasField.putClientProperty("JTextField.placeholderText", "0 sampai 100");
+ 
+        pesanLabel.setForeground(Color.RED);
+        pesanLabel.setText(" ");
+ 
+        nilaiTable.setModel(model);
+ 
+        DefaultTableCellRenderer tengah = (DefaultTableCellRenderer) nilaiTable.getTableHeader().getDefaultRenderer();
+        tengah.setHorizontalAlignment(SwingConstants.CENTER);
+ 
+        DefaultTableCellRenderer kanan = new DefaultTableCellRenderer();
+        kanan.setHorizontalAlignment(SwingConstants.RIGHT);
+        nilaiTable.getColumnModel().getColumn(5).setCellRenderer(kanan);
+ 
+        tambahDataAwal();
+        tampilkanRingkasan();
         
         
     }
 
+    
+    
+    private void tambahDataAwal() {
+        model.tambah(new NilaiMahasiswa("2410010001", "Siti Rahmah", 80, 75, 90));
+        model.tambah(new NilaiMahasiswa("2410010002", "Budi Santoso", 70, 72, 74));
+        model.tambah(new NilaiMahasiswa("2410010003", "Nur Aisyah", 65, 60, 58));
+    }
+ 
+    private void tampilkanRingkasan() {
+        pesanisiLabel.setText("Jumlah mahasiswa: " + model.getJumlah()
+                + ", rata-rata nilai akhir: " + MahasiswaTableModel.format2(model.getRataRataAkhir()));
+    }
+ 
+    // cek isi teks angka semua atau tidak
+    private boolean semuaAngka(String teks) {
+        for (int i = 0; i < teks.length(); i++) {
+            if (!Character.isDigit(teks.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
+ 
+    // ambil nilai dari field, kalau salah hasilnya -1
+    private int ambilNilai(javax.swing.JTextField field) {
+        try {
+            int nilai = Integer.parseInt(field.getText().trim());
+            if (nilai < 0 || nilai > 100) {
+                return -1;
+            }
+            return nilai;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -190,12 +256,59 @@ public class RekapNilaiMahasiswa extends javax.swing.JFrame {
 
     private void bersihkanButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_bersihkanButtonActionPerformed
         // TODO add your handling code here:
-           dispose();
+           npmField.setText("");
+        namaField.setText("");
+        tugasField.setText("");
+        utsField.setText("");
+        uasField.setText("");
+        pesanLabel.setText(" ");
+        npmField.requestFocus();
     }//GEN-LAST:event_bersihkanButtonActionPerformed
 
     private void simpanButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_simpanButtonActionPerformed
         // TODO add your handling code here:
-        simpan();
+       String npm = npmField.getText().trim();
+        String nama = namaField.getText().trim();
+ 
+        if (npm.length() != 10 || !semuaAngka(npm)) {
+            pesanLabel.setText("NPM harus 10 digit angka");
+            npmField.requestFocus();
+            return;
+        }
+        if (model.sudahAda(npm)) {
+            pesanLabel.setText("NPM " + npm + " sudah terdaftar");
+            npmField.requestFocus();
+            return;
+        }
+        if (nama.equals("")) {
+            pesanLabel.setText("Nama wajib diisi");
+            namaField.requestFocus();
+            return;
+        }
+ 
+        int tugas = ambilNilai(tugasField);
+        if (tugas == -1) {
+            pesanLabel.setText("Nilai Tugas harus angka bulat 0 sampai 100");
+            tugasField.requestFocus();
+            return;
+        }
+        int uts = ambilNilai(utsField);
+        if (uts == -1) {
+            pesanLabel.setText("Nilai UTS harus angka bulat 0 sampai 100");
+            utsField.requestFocus();
+            return;
+        }
+        int uas = ambilNilai(uasField);
+        if (uas == -1) {
+            pesanLabel.setText("Nilai UAS harus angka bulat 0 sampai 100");
+            uasField.requestFocus();
+            return;
+        }
+ 
+        model.tambah(new NilaiMahasiswa(npm, nama, tugas, uts, uas));
+        tampilkanRingkasan();
+        bersihkanButtonActionPerformed(null);
+    
     }//GEN-LAST:event_simpanButtonActionPerformed
 
     /**

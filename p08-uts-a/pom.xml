@@ -15,7 +15,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <exec.mainClass>id.ac.uniska.pbo2.p08.P08UtsA</exec.mainClass>
+        <exec.mainClass>id.ac.uniska.pbo2.p08.RekapNilai</exec.mainClass>
     </properties>
     <dependencies>    
         <dependency>
