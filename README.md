@@ -1,3 +1,49 @@
+# P11 JDBC Dasar
+
+Program Java yang menjalankan operasi dasar JDBC (tambah, cari, ubah, hapus, dan tampilkan data) pada tabel anggota. Dibangun dengan Maven.
+
+## Menjalankan
+
+1. Salin `config.example.properties` menjadi `config.properties`.
+2. Isi alamat database, user, dan kata sandi Anda di `config.properties`.
+3. Jalankan dengan Maven:
+
+   mvn compile exec:exec
+
+## Hasil Keluaran
+
+![Keluaran program](docs/keluaran.png)
+
+Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
+
+- **Tambah:** anggota baru tersimpan dengan id 7.
+- **Cari:** pencarian kata "uji" menemukan anggota 2410099999 (Anggota Uji, Teknik Informatika).
+- **Ubah:** email diubah, 1 baris terpengaruh.
+- **Hapus:** anggota uji dihapus, 1 baris terpengaruh.
+- **Daftar:** daftar akhir berisi 6 anggota (2410010001 sampai 2410020006). Anggota uji sudah tidak ada, sehingga data kembali seperti semula.
+
+## Konfigurasi Terpusat
+
+Alamat database, user, dan kata sandi tidak ditulis di dalam kode, melainkan dipusatkan di file konfigurasi. Ada tiga file yang berperan:
+
+| File | Masuk GitHub | Isi |
+|---|---|---|
+| `config.example.properties` | Ya | Contoh alamat, user, dan kata sandi kosong |
+| `config.properties` | Tidak | Kredensial asli di komputer masing-masing |
+| `.gitignore` | Ya | Daftar file yang tidak boleh di-commit, termasuk `config.properties` |
+
+- **`config.example.properties`** adalah templat. File ini aman dibagikan karena kata sandinya kosong, dan menunjukkan kepada anggota tim kunci apa saja yang harus diisi.
+- **`config.properties`** adalah salinan templat yang diisi dengan kredensial asli di komputer masing-masing. File ini tidak boleh masuk GitHub supaya kata sandi tidak bocor.
+- **`.gitignore`** memberi tahu Git agar mengabaikan `config.properties`. Dengan begitu file berisi kata sandi tidak ikut ter-commit tanpa sengaja.
+
+## Deklarasi Penggunaan AI
+
+Dalam tugas ini saya menggunakan Claude (Anthropic) sebagai alat bantu untuk **menjelaskan fungsi tiga file pada bagian Konfigurasi Terpusat** (`config.example.properties`, `config.properties`, dan `.gitignore`), yaitu isi tabel dan penjelasan di atas. Kode program, proses menjalankan, dan screenshot keluaran saya kerjakan sendiri. 
+# P11 JDBC Dasar
+
+
+
+
 # Jawaban Eksperimen Praktikum 6: SiPerpus MVC
 ## Eksperimen 1: Mengganti `denganContoh()` menjadi `new BukuDaoMemori()`
 
