@@ -12,7 +12,7 @@ Program Java yang menjalankan operasi dasar JDBC (tambah, cari, ubah, hapus, dan
 
 ## Hasil Keluaran
 
-![Keluaran program]<img width="822" height="512" alt="Screenshot 2026-12-01 210558" src="https://github.com/user-attachments/assets/0c69742e-ed72-4bde-90e5-ba6c59a28022" />
+<img width="822" height="512" alt="Screenshot 2026-12-01 210558" src="https://github.com/user-attachments/assets/0c69742e-ed72-4bde-90e5-ba6c59a28022" />
 
 
 Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
@@ -22,6 +22,26 @@ Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
 - **Ubah:** email diubah, 1 baris terpengaruh.
 - **Hapus:** anggota uji dihapus, 1 baris terpengaruh.
 - **Daftar:** daftar akhir berisi 6 anggota (2410010001 sampai 2410020006). Anggota uji sudah tidak ada, sehingga data kembali seperti semula.
+
+## Eksperimen
+
+Setiap eksperimen menjalankan satu operasi JDBC pada tabel anggota dan memeriksa hasilnya pada keluaran program.
+
+| No | Eksperimen | Yang diamati | Hasil |
+|---|---|---|---|
+| 1 | Menambah anggota (INSERT) | Program menampilkan id baru | Anggota tersimpan dengan id 7 |
+| 2 | Mencari anggota (SELECT dengan kata kunci "uji") | Data yang cocok muncul | Ditemukan 2410099999, Anggota Uji, Teknik Informatika |
+| 3 | Mengubah email (UPDATE) | Jumlah baris terpengaruh | 1 baris |
+| 4 | Menghapus anggota (DELETE) | Jumlah baris terpengaruh | 1 baris |
+| 5 | Menampilkan seluruh anggota (SELECT) | Daftar akhir | 6 anggota; anggota uji sudah tidak ada |
+
+**Kesimpulan.** Keempat operasi (tambah, cari, ubah, hapus) berhasil, dan daftar akhir sama dengan data awal. Itu menunjukkan data uji yang ditambahkan pada eksperimen 1 sudah bersih setelah eksperimen 4.
+
+**Eksperimen tambahan: konfigurasi terpusat.**
+Tuliskan di sini apa yang Anda coba dan amati, misalnya:
+- Apa yang terjadi jika `config.properties` tidak ada atau kata sandinya salah?
+- Apakah `git status` tidak menampilkan `config.properties` setelah `.gitignore` dibuat?
+
 
 ## Konfigurasi Terpusat
 
