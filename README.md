@@ -23,19 +23,59 @@ Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
 - **Hapus:** anggota uji dihapus, 1 baris terpengaruh.
 - **Daftar:** daftar akhir berisi 6 anggota (2410010001 sampai 2410020006). Anggota uji sudah tidak ada, sehingga data kembali seperti semula.
 
-## Eksperimen
+# P11: Akses Database dengan JDBC
 
-Setiap eksperimen menjalankan satu operasi JDBC pada tabel anggota dan memeriksa hasilnya pada keluaran program.
+Proyek `p11-jdbc-dasar` berisi koneksi JDBC terpusat (`KoneksiDatabase`), CRUD buku (`CrudBukuKonsol`), dan CRUD anggota (`CrudAnggotaKonsol`). Semua query memakai `PreparedStatement` dan `try-with-resources`. Kredensial database dibaca dari `config.properties` yang tidak ikut ke GitHub (lihat `.gitignore`).
 
-| No | Eksperimen | Yang diamati | Hasil |
-|---|---|---|---|
-| 1 | Menambah anggota (INSERT) | Program menampilkan id baru | Anggota tersimpan dengan id 7 |
-| 2 | Mencari anggota (SELECT dengan kata kunci "uji") | Data yang cocok muncul | Ditemukan 2410099999, Anggota Uji, Teknik Informatika |
-| 3 | Mengubah email (UPDATE) | Jumlah baris terpengaruh | 1 baris |
-| 4 | Menghapus anggota (DELETE) | Jumlah baris terpengaruh | 1 baris |
-| 5 | Menampilkan seluruh anggota (SELECT) | Daftar akhir | 6 anggota; anggota uji sudah tidak ada |
+## Jawaban Eksperimen Praktikum 6
 
-**Kesimpulan.** Keempat operasi (tambah, cari, ubah, hapus) berhasil, dan daftar akhir sama dengan data awal. Itu menunjukkan data uji yang ditambahkan pada eksperimen 1 sudah bersih setelah eksperimen 4.
+### 1. Laragon di-Stop, lalu menjalankan `UjiKoneksi`
+
+Pesan yang muncul:
+
+```
+Koneksi gagal: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+```
+
+**Penjelasan:** MySQL tidak aktif, sehingga `DriverManager.getConnection()` tidak bisa terhubung ke `localhost:3306` dan melempar `SQLException`. Exception ini ditangkap oleh blok `catch (SQLException e)` di `UjiKoneksi`, lalu pesannya dicetak dengan awalan "Koneksi gagal: ". Program tidak crash.
+
+### 2. `config.properties` diganti nama menjadi `config.txt`, lalu menjalankan `UjiKoneksi`
+
+Exception yang terjadi: **`java.lang.IllegalStateException`** dengan pesan:
+
+```
+File config.properties tidak ditemukan. Salin config.example.properties menjadi config.properties.
+```
+
+**Dari method mana:** dilempar oleh method `bacaKonfigurasi()` di kelas `KoneksiDatabase`. Method ini dipanggil oleh `KoneksiDatabase.buka()`, yang dipanggil dari `main` di `UjiKoneksi`. Pemeriksaan `Files.exists(FILE_KONFIGURASI)` bernilai `false`, sehingga exception dilempar.
+
+**Catatan:** `IllegalStateException` adalah *unchecked exception* (turunan `RuntimeException`), sedangkan `UjiKoneksi` hanya menangkap `SQLException`. Karena itu exception tidak tertangkap dan program berhenti dengan *stack trace* (`Exception in thread "main" ...`).
+
+### 3. Di `CrudBukuKonsol`, kode `PBO-101` diubah menjadi `PBO-001`
+
+`INSERT` ditolak dengan error seperti:
+
+```
+java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key 'buku.kode'
+```
+
+**Mengapa ditolak:** kode `PBO-001` sudah dipakai oleh buku "Core Java Fundamentals". Kolom `kode` pada tabel `buku` didefinisikan `VARCHAR(10) NOT NULL UNIQUE`.
+
+**Constraint yang bekerja:** **UNIQUE** pada kolom `kode`. MySQL tidak mengizinkan dua baris dengan nilai `kode` yang sama.
+
+### 4. Di method `cariJudul`, baris `ps.setString(1, "%" + kata + "%")` dihapus
+
+Program melempar `SQLException` saat `ps.executeQuery()` dijalankan:
+
+```
+java.sql.SQLException: No value specified for parameter 1
+```
+
+**Penjelasan:** query `... WHERE judul LIKE ? ...` memiliki satu tanda tanya (parameter 1). Tanpa `setString(1, ...)`, parameter tersebut tidak punya nilai, sehingga query tidak bisa dijalankan. Baris itu juga yang menambahkan tanda `%` di kiri dan kanan kata agar `LIKE` mencari kata yang "mengandung", bukan yang sama persis.
+
+> Semua perubahan eksperimen sudah dikembalikan seperti semula setelah dicoba.
 
 **Eksperimen tambahan: konfigurasi terpusat.**
 Tuliskan di sini apa yang Anda coba dan amati, misalnya:
