@@ -12,7 +12,8 @@ Program Java yang menjalankan operasi dasar JDBC (tambah, cari, ubah, hapus, dan
 
 ## Hasil Keluaran
 
-![Keluaran program](docs/keluaran.png)
+![Keluaran program]<img width="822" height="512" alt="Screenshot 2026-12-01 210558" src="https://github.com/user-attachments/assets/0c69742e-ed72-4bde-90e5-ba6c59a28022" />
+
 
 Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
 
