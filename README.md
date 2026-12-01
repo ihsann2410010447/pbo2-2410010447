@@ -1,3 +1,110 @@
+# P11 JDBC Dasar
+
+Program Java yang menjalankan operasi dasar JDBC (tambah, cari, ubah, hapus, dan tampilkan data) pada tabel anggota. Dibangun dengan Maven.
+
+## Menjalankan
+
+1. Salin `config.example.properties` menjadi `config.properties`.
+2. Isi alamat database, user, dan kata sandi Anda di `config.properties`.
+3. Jalankan dengan Maven:
+
+   mvn compile exec:exec
+
+## Hasil Keluaran
+
+<img width="822" height="512" alt="Screenshot 2026-12-01 210558" src="https://github.com/user-attachments/assets/0c69742e-ed72-4bde-90e5-ba6c59a28022" />
+
+
+Keluaran di atas menunjukkan program berjalan sampai `BUILD SUCCESS`:
+
+- **Tambah:** anggota baru tersimpan dengan id 7.
+- **Cari:** pencarian kata "uji" menemukan anggota 2410099999 (Anggota Uji, Teknik Informatika).
+- **Ubah:** email diubah, 1 baris terpengaruh.
+- **Hapus:** anggota uji dihapus, 1 baris terpengaruh.
+- **Daftar:** daftar akhir berisi 6 anggota (2410010001 sampai 2410020006). Anggota uji sudah tidak ada, sehingga data kembali seperti semula.
+
+# P11: Akses Database dengan JDBC
+
+Proyek `p11-jdbc-dasar` berisi koneksi JDBC terpusat (`KoneksiDatabase`), CRUD buku (`CrudBukuKonsol`), dan CRUD anggota (`CrudAnggotaKonsol`). Semua query memakai `PreparedStatement` dan `try-with-resources`. Kredensial database dibaca dari `config.properties` yang tidak ikut ke GitHub (lihat `.gitignore`).
+
+## Jawaban Eksperimen Praktikum 6
+
+### 1. Laragon di-Stop, lalu menjalankan `UjiKoneksi`
+
+Pesan yang muncul:
+
+```
+Koneksi gagal: Communications link failure
+
+The last packet sent successfully to the server was 0 milliseconds ago. The driver has not received any packets from the server.
+```
+
+**Penjelasan:** MySQL tidak aktif, sehingga `DriverManager.getConnection()` tidak bisa terhubung ke `localhost:3306` dan melempar `SQLException`. Exception ini ditangkap oleh blok `catch (SQLException e)` di `UjiKoneksi`, lalu pesannya dicetak dengan awalan "Koneksi gagal: ". Program tidak crash.
+
+### 2. `config.properties` diganti nama menjadi `config.txt`, lalu menjalankan `UjiKoneksi`
+
+Exception yang terjadi: **`java.lang.IllegalStateException`** dengan pesan:
+
+```
+File config.properties tidak ditemukan. Salin config.example.properties menjadi config.properties.
+```
+
+**Dari method mana:** dilempar oleh method `bacaKonfigurasi()` di kelas `KoneksiDatabase`. Method ini dipanggil oleh `KoneksiDatabase.buka()`, yang dipanggil dari `main` di `UjiKoneksi`. Pemeriksaan `Files.exists(FILE_KONFIGURASI)` bernilai `false`, sehingga exception dilempar.
+
+**Catatan:** `IllegalStateException` adalah *unchecked exception* (turunan `RuntimeException`), sedangkan `UjiKoneksi` hanya menangkap `SQLException`. Karena itu exception tidak tertangkap dan program berhenti dengan *stack trace* (`Exception in thread "main" ...`).
+
+### 3. Di `CrudBukuKonsol`, kode `PBO-101` diubah menjadi `PBO-001`
+
+`INSERT` ditolak dengan error seperti:
+
+```
+java.sql.SQLIntegrityConstraintViolationException: Duplicate entry 'PBO-001' for key 'buku.kode'
+```
+
+**Mengapa ditolak:** kode `PBO-001` sudah dipakai oleh buku "Core Java Fundamentals". Kolom `kode` pada tabel `buku` didefinisikan `VARCHAR(10) NOT NULL UNIQUE`.
+
+**Constraint yang bekerja:** **UNIQUE** pada kolom `kode`. MySQL tidak mengizinkan dua baris dengan nilai `kode` yang sama.
+
+### 4. Di method `cariJudul`, baris `ps.setString(1, "%" + kata + "%")` dihapus
+
+Program melempar `SQLException` saat `ps.executeQuery()` dijalankan:
+
+```
+java.sql.SQLException: No value specified for parameter 1
+```
+
+**Penjelasan:** query `... WHERE judul LIKE ? ...` memiliki satu tanda tanya (parameter 1). Tanpa `setString(1, ...)`, parameter tersebut tidak punya nilai, sehingga query tidak bisa dijalankan. Baris itu juga yang menambahkan tanda `%` di kiri dan kanan kata agar `LIKE` mencari kata yang "mengandung", bukan yang sama persis.
+
+> Semua perubahan eksperimen sudah dikembalikan seperti semula setelah dicoba.
+
+**Eksperimen tambahan: konfigurasi terpusat.**
+Tuliskan di sini apa yang Anda coba dan amati, misalnya:
+- Apa yang terjadi jika `config.properties` tidak ada atau kata sandinya salah?
+- Apakah `git status` tidak menampilkan `config.properties` setelah `.gitignore` dibuat?
+
+
+## Konfigurasi Terpusat
+
+Alamat database, user, dan kata sandi tidak ditulis di dalam kode, melainkan dipusatkan di file konfigurasi. Ada tiga file yang berperan:
+
+| File | Masuk GitHub | Isi |
+|---|---|---|
+| `config.example.properties` | Ya | Contoh alamat, user, dan kata sandi kosong |
+| `config.properties` | Tidak | Kredensial asli di komputer masing-masing |
+| `.gitignore` | Ya | Daftar file yang tidak boleh di-commit, termasuk `config.properties` |
+
+- **`config.example.properties`** adalah templat. File ini aman dibagikan karena kata sandinya kosong, dan menunjukkan kepada anggota tim kunci apa saja yang harus diisi.
+- **`config.properties`** adalah salinan templat yang diisi dengan kredensial asli di komputer masing-masing. File ini tidak boleh masuk GitHub supaya kata sandi tidak bocor.
+- **`.gitignore`** memberi tahu Git agar mengabaikan `config.properties`. Dengan begitu file berisi kata sandi tidak ikut ter-commit tanpa sengaja.
+
+## Deklarasi Penggunaan AI
+
+Dalam tugas ini saya menggunakan Claude (Anthropic) sebagai alat bantu untuk **menjelaskan fungsi tiga file pada bagian Konfigurasi Terpusat** (`config.example.properties`, `config.properties`, dan `.gitignore`), yaitu isi tabel dan penjelasan di atas. Kode program, proses menjalankan, dan screenshot keluaran saya kerjakan sendiri. 
+# P11 JDBC Dasar
+
+
+
+
 # Jawaban Eksperimen Praktikum 6: SiPerpus MVC
 ## Eksperimen 1: Mengganti `denganContoh()` menjadi `new BukuDaoMemori()`
 
