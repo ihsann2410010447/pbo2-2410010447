@@ -1,5 +1,9 @@
 # P12 data buku tersimpan di MySQL melalui BukuDaoJdbc
 
+# Deklarasi AI
+ AI yang digunakan Claude AI
+ Digunakan Untuk Menjelaskan Modul Praktikum dan membantu menyelasaikan eksperimen
+
 # Hasil Eksperimen Praktikum 6
 
 ### Eksperimen 1: Tambah buku, tutup aplikasi, jalankan lagi
