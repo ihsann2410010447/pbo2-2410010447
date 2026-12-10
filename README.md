@@ -1,3 +1,62 @@
+# P12 data buku tersimpan di MySQL melalui BukuDaoJdbc
+
+# Deklarasi AI
+ AI yang digunakan Claude AI
+ Digunakan Untuk Menjelaskan Modul Praktikum dan membantu menyelasaikan eksperimen
+
+# Hasil Eksperimen Praktikum 6
+
+### Eksperimen 1: Tambah buku, tutup aplikasi, jalankan lagi
+
+**Hasil:** Buku yang ditambahkan tetap ada setelah aplikasi dijalankan ulang.
+
+**Perbandingan dengan Pertemuan 10:** Pada Pertemuan 10 data disimpan di `List` dalam memori (`BukuDaoMemori`), sehingga hilang saat aplikasi ditutup. Pada Pertemuan 12 data disimpan di tabel `buku` pada MySQL sehingga bersifat persisten.
+
+![Eksperimen 1](screenshots/eksperimen1.png)
+
+### Eksperimen 2: Menghapus buku PBO-001
+
+**Hasil:** Penghapusan ditolak dengan pesan _"Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman."_ beserta detail dari MySQL.
+
+**Mengapa ditolak:** Buku PBO-001 sudah dipakai di tabel `peminjaman`. Kolom yang merujuk ke tabel `buku` memiliki foreign key, sehingga MySQL menolak `DELETE` dan melempar `SQLIntegrityConstraintViolationException`.
+
+**Asal pesan:** Dibuat di method `hapus()` pada `BukuDaoJdbc` (blok `catch (SQLIntegrityConstraintViolationException)`), lalu ditangkap oleh `jalankan()` di `BukuController` dan ditampilkan lewat `view.tampilkanKesalahan()`. Bagian "Detail" berasal dari `getCause().getMessage()`, yaitu pesan asli MySQL.
+
+![Eksperimen 2](screenshots/eksperimen2.png)
+
+### Eksperimen 3: Menghentikan MySQL lalu klik Cari
+
+**Hasil:** Muncul dialog kesalahan _"Data buku gagal dibaca."_ dengan detail _Communications link failure_. Aplikasi tidak berhenti dan dapat dipakai lagi setelah MySQL dinyalakan.
+
+**Penjelasan:** `Database.buka()` gagal membuat koneksi dan melempar `SQLException`. Method `query()` di `BukuDaoJdbc` membungkusnya menjadi `DataAksesException`, yang ditangkap di satu tempat oleh `jalankan()` di controller dan diubah menjadi pesan untuk pengguna.
+
+![Eksperimen 3](screenshots/eksperimen3.png)
+
+### Eksperimen 4: UPDATE lewat HeidiSQL, lalu klik Cari
+
+```sql
+UPDATE buku SET judul = 'Pro Git Edisi 2' WHERE kode = 'GIT-001';
+```
+
+**Hasil:** Judul buku GIT-001 pada tabel aplikasi langsung berubah menjadi "Pro Git Edisi 2".
+
+**Mengapa langsung berubah:** Aplikasi tidak menyimpan salinan data (tanpa cache). Setiap Cari memanggil `muatData()`, lalu `query()` membuka koneksi baru dan menjalankan `SELECT`, sehingga selalu membaca data terkini di database.
+
+![Eksperimen 4](screenshots/eksperimen4.png)
+
+### Eksperimen 5: Kembali ke `BukuDaoMemori.denganContoh()`
+
+**Hasil:** Aplikasi tetap berjalan normal tanpa pesan kesalahan meskipun MySQL mati.
+
+**Penjelasan:** `BukuDaoMemori` menyimpan data di `List` dalam memori dan tidak memanggil `Database.buka()`, sehingga tidak membutuhkan MySQL. Ini menunjukkan manfaat pola DAO: cukup menukar implementasi DAO pada satu baris di `AplikasiBuku`, tanpa mengubah view dan controller.
+
+![Eksperimen 5](screenshots/eksperimen5.png)
+
+
+
+# P12 data buku tersimpan di MySQL melalui BukuDaoJdbc
+
+
 # P11 JDBC Dasar
 
 Program Java yang menjalankan operasi dasar JDBC (tambah, cari, ubah, hapus, dan tampilkan data) pada tabel anggota. Dibangun dengan Maven.
