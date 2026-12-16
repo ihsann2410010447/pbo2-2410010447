@@ -4,39 +4,27 @@
 
 ### Ekperimen 6
 Eksperimen 1: DENDA_PER_HARI menjadi 2000
-
 Hasil: Failures: 3.
-
 kembaliTerlambatDikenaiDenda: expected: <3000> but was: <6000>
 hitungDendaSesuaiHariTerlambat (1 hari): expected: <1000> but was: <2000>
 hitungDendaSesuaiHariTerlambat (5 hari): expected: <5000> but was: <10000>
-
 Arti: test mengunci aturan denda Rp1.000 per hari, jadi perubahan tarif langsung terdeteksi.
 
 Eksperimen 2: hapus Math.max(0, ...)
-
 Hasil: Failures: 1.
-
 hitungDendaSesuaiHariTerlambat (-2 hari): expected: <0> but was: <-2000>
-
 Arti: pengembalian lebih awal menghasilkan denda negatif. Aturan "tidak ada denda jika tidak terlambat" tidak terpenuhi lagi.
 
 Eksperimen 3: pemeriksaan sudahKembali() dikomentari
-
 Hasil: Failures: 1.
-
 kembalikanDuaKaliDitolak: Expected ...AturanPeminjamanException to be thrown, but nothing was thrown.
-
 Arti: buku yang sudah dikembalikan bisa dikembalikan lagi, sehingga stok bertambah dua kali.
 
 Eksperimen 4: hapus @BeforeEach
-
 Hasil: Errors: 7, Failures: 1.
-
 7 test error karena NullPointerException: pinjamMengurangiStokDanMenetapkanJatuhTempo, pinjamDitolakJikaStokHabis, pinjamDitolakJikaMencapaiBatas, kembaliTepatWaktu, kembaliTerlambatDikenaiDenda, kembalikanDuaKaliDitolak, tanggalKembaliSebelumPinjamDitolak.
 1 test gagal: pinjamDitolakJikaAnggotaTidakAda, dengan pesan Unexpected exception type thrown, expected: <AturanPeminjamanException> but was: <NullPointerException>.
 4 test hitungDendaSesuaiHariTerlambat tetap lulus karena hanya memakai method static.
-
 Arti: tanpa @BeforeEach, field service, bukuDao, buku, dan anggota bernilai null. Anotasi ini menyiapkan data baru sebelum setiap test.
 # P13
 
