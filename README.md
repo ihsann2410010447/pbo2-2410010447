@@ -1,6 +1,9 @@
 # P13
 ### ScreenShot Test 
-<img width="1441" height="838" alt="image" src="https://github.com/user-attachments/assets/f55e2a0b-a91c-4076-84cf-a989d7558bfb" />
+<img width="1827" height="476" alt="image" src="https://github.com/user-attachments/assets/bada24e6-3f30-40a5-8470-80aec884f823" />
+<img width="1361" height="842" alt="image" src="https://github.com/user-attachments/assets/f8ce1f2a-2bc3-40eb-a865-e31edb6b4d0d" />
+
+
 
 ### Ekperimen 6
 Eksperimen 1: DENDA_PER_HARI menjadi 2000
