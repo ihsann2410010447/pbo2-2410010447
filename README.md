@@ -26,6 +26,14 @@ Hasil: Errors: 7, Failures: 1.
 1 test gagal: pinjamDitolakJikaAnggotaTidakAda, dengan pesan Unexpected exception type thrown, expected: <AturanPeminjamanException> but was: <NullPointerException>.
 4 test hitungDendaSesuaiHariTerlambat tetap lulus karena hanya memakai method static.
 Arti: tanpa @BeforeEach, field service, bukuDao, buku, dan anggota bernilai null. Anotasi ini menyiapkan data baru sebelum setiap test.
+
+### Deklarasi Ai
+Dalam mengerjakan Praktikum Pertemuan 13 ini, saya menggunakan Claude (Anthropic) sebagai alat bantu belajar, dengan rincian berikut:
+
+Memahami materi. Meminta penjelasan langkah Praktikum 1 sampai 6, termasuk cara kerja Validator, PeminjamanService, custom exception, logging, dan unit test JUnit.
+Merapikan kode. Memformat ulang Validator.java, ValidatorTest.java, dan PeminjamanServiceTest.java (indentasi, urutan import). Logika kode tidak diubah. AI juga membantu membuang karakter dan teks nyasar hasil salin dari PDF yang menyebabkan error kompilasi.
+Memperbaiki masalah teknis. Meminta bantuan saat file test salah lokasi (harus di Test Packages), nama paket yang salah ketik, dan git push yang ditolak.
+Catatan eksperimen. Meminta bantuan menyusun kerangka dan analisis awal untuk eksperimen Praktikum 6. Hasilnya saya jalankan dan cocokkan sendiri dengan keluaran Maven di komputer saya
 # P13
 
 
