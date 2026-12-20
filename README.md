@@ -1,3 +1,66 @@
+# P14
+### Screnshot Hasil Uji Test
+<img width="841" height="237" alt="Screenshot 2026-12-19 200249" src="https://github.com/user-attachments/assets/7b7980a9-3c92-438c-9278-53241f419557" />
+
+
+### Deklarasi Ai
+Saya menggunakan Claude (Anthropic) untuk membantu menelusuri error kompilasi, menulis dan memperbaiki kode DAO, controller, panel peminjaman, dan panel laporan, menjelaskan jawaban eksperimen, serta menyusun pesan commit. Seluruh kode saya jalankan, uji, dan periksa sendiri sebelum dikumpulkan.
+
+### Eksperimen Praktikum 6
+
+1. Mengganti IS NULL menjadi = NULL di LaporanDaoJdbc.peminjamanAktif
+
+Tabel "Belum Kembali" di halaman Peminjaman menjadi kosong, padahal masih ada buku yang belum dikembalikan. Di SQL, NULL berarti "tidak diketahui", sehingga perbandingan tanggal_kembali = NULL tidak pernah bernilai benar (hasilnya UNKNOWN, bukan TRUE), termasuk untuk baris yang kolomnya memang NULL. Karena itu tidak ada baris yang lolos WHERE. Untuk menguji NULL harus memakai IS NULL atau IS NOT NULL. Kembalikan ke IS NULL setelah eksperimen.
+
+2. Meminjamkan buku kepada anggota yang sama sampai empat kali
+
+Peminjaman yang ditolak memunculkan kotak peringatan berisi pesan aturan. Kelas yang menghasilkan pesannya adalah PeminjamanService, yang melempar AturanPeminjamanException. Controller (PeminjamanController) hanya menangkapnya dan meneruskan ke PanelPeminjaman.tampilkanPeringatan. Aturan batas pinjam dan stok ada di service, bukan di view, sesuai prinsip modul: controller tidak memuat aturan bisnis.
+
+Dua hal yang perlu Anda isi dari layar sendiri:
+
+Bunyi pesan persisnya. Salin dari kotak peringatan yang muncul. Saya belum melihat isi PeminjamanService.
+Batas pinjam. Modul tidak menyebut angkanya. Kemungkinan besar batasnya 3 buku aktif, sehingga yang ke-4 ditolak. Pastikan dengan melihat konstanta di PeminjamanService.
+
+3. Mengembalikan buku setelah jatuh tempo, lalu membuka tab Buku
+
+Stok langsung berubah karena dua hal bekerja bersama:
+
+PeminjamanService.kembalikan(...) memperbarui data buku di database (stok bertambah) dalam proses pengembalian itu sendiri, bersama denda.
+JendelaUtama memasang event stateChanged pada halamanTab. Setiap tab dibuka, aksiSaatDibuka.get(indeks).run() dipanggil, yaitu bukuController::segarkan, yang memanggil muatData() dan membaca ulang stok dari database.
+
+Jadi tidak ada tombol yang perlu ditekan: membuka tab sudah memicu pemuatan ulang data.
+
+### Eksperimen Tugas 2
+
+1. Status Terlambat, 01/09/2026 sampai 30/09/2026: mengapa bisa berbeda di hari lain?
+
+Kata "terlambat" dihitung terhadap tanggal hari ini, bukan tanggal tetap. LaporanController mengirim LocalDate.now() sebagai parameter acuan, lalu LaporanDaoJdbc memakainya pada kondisi:
+
+sql
+p.tanggal_kembali IS NULL AND p.jatuh_tempo < ?
+
+Selama buku belum kembali, makin lama waktu berjalan makin banyak buku yang jatuh temponya sudah lewat. Pada hari lain hasilnya bisa lebih sedikit (hari yang lebih awal) atau lebih banyak (hari yang lebih lambat). Misalnya pada contoh modul (tanggal sekitar 15/09/2026) belum semua peminjaman terlambat, sedangkan saat Anda mencoba pada 20/12/2026 keempat peminjaman yang belum kembali sudah berstatus Terlambat.
+
+2. Ekspor CSV, buka di Excel: apakah Denda bisa dijumlahkan dengan SUM?
+
+Bisa, kolom Denda berisi angka murni. Alasannya: kolom Denda di BarisLaporanTableModel bertipe Long, dan EksporCsv menulis nilai.toString(), sehingga yang tersimpan 3000, bukan Rp3.000. Format rupiah hanya dilakukan RupiahRenderer untuk tampilan di layar, tidak ikut ke file. Ini juga jawaban untuk pertanyaan refleksi nomor 2 di modul.
+
+Catatan agar kolom terbagi benar: file memakai pemisah titik koma dan penanda UTF-8 (BOM), yang cocok dengan Excel berpengaturan wilayah Indonesia. Jika Excel Anda berpengaturan wilayah Inggris, semua isi bisa tampil dalam satu kolom. Pakai Data → Text to Columns dengan pemisah titik koma.
+
+3. Cetak lewat Microsoft Print to PDF: periksa judul dan nomor halaman
+
+Kode cetak() dan cetakTabelAktif() memberi tabel:
+
+Judul (header) berbentuk SiPerpus, Daftar Peminjaman 01/09/2026 sampai 30/09/2026, atau SiPerpus, Rekap per Buku ... jika tab Rekap yang aktif.
+Nomor halaman (footer) berbentuk Halaman 1, Halaman 2, dan seterusnya, karena {0} pada MessageFormat diganti nomor halaman.
+
+Mode FIT_WIDTH membuat lebar tabel disesuaikan dengan lebar kertas, sehingga semua kolom muat dalam satu halaman ke samping.
+
+Buka file PDF hasilnya, lalu pastikan kedua teks itu muncul. Kalau tanggal pada judul kosong atau salah, periksa isi dariField dan sampaiField saat tombol Cetak ditekan.
+# P14
+
+
+
 # P13
 ### ScreenShot Test 
 <img width="1827" height="476" alt="image" src="https://github.com/user-attachments/assets/bada24e6-3f30-40a5-8470-80aec884f823" />
