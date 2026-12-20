@@ -1,0 +1,280 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
+ */
+package id.ac.uniska.pbo2.siperpus.view;
+
+import id.ac.uniska.pbo2.siperpus.model.Anggota;
+import id.ac.uniska.pbo2.siperpus.model.BarisLaporan;
+import id.ac.uniska.pbo2.siperpus.model.Buku;
+import java.time.LocalDate;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JList;
+import javax.swing.JOptionPane;
+import javax.swing.ListSelectionModel;
+
+/**
+ *
+ * @author User
+ */
+public class PanelPeminjaman extends javax.swing.JPanel {
+
+    private final BarisLaporanTableModel model = new BarisLaporanTableModel();
+
+    public javax.swing.JButton getPinjamButton() {
+        return pinjamButton;
+    }
+
+    public javax.swing.JButton getKembalikanButton() {
+        return kembalikanButton;
+    }
+
+    public void setTanggal(String teks) {
+        tanggalPinjamField.setText(teks);
+        tanggalKembaliField.setText(teks);
+    }
+
+    public String getTanggalPinjam() {
+        return tanggalPinjamField.getText();
+    }
+
+    public String getTanggalKembali() {
+        return tanggalKembaliField.getText();
+    }
+
+    public Anggota getAnggotaTerpilih() {
+        return (Anggota) anggotaCombo.getSelectedItem();
+    }
+
+    public Buku getBukuTerpilih() {
+        return (Buku) bukuCombo.getSelectedItem();
+    }
+
+    public BarisLaporan getPeminjamanTerpilih() {
+        int baris = peminjamanTable.getSelectedRow();
+        return baris < 0 ? null : model.getBaris(baris);
+    }
+
+    public void tampilkanPilihan(List<Anggota> daftarAnggota, List<Buku> daftarBuku) {
+        DefaultComboBoxModel<Anggota> ma = new DefaultComboBoxModel<>();
+        daftarAnggota.forEach(ma::addElement);
+        anggotaCombo.setModel(ma);
+
+        DefaultComboBoxModel<Buku> mb = new DefaultComboBoxModel<>();
+        daftarBuku.forEach(mb::addElement);
+        bukuCombo.setModel(mb);
+    }
+
+    public void tampilkanPeminjamanAktif(List<BarisLaporan> daftar, LocalDate acuan) {
+        model.setBaris(daftar, acuan);
+        kembalikanButton.setEnabled(false);
+    }
+
+    public void tampilkanInfo(String pesan) {
+        statusLabel.setText(pesan);
+        JOptionPane.showMessageDialog(this, pesan, "Informasi",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    public void tampilkanPeringatan(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Peringatan",
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    public void tampilkanKesalahan(String pesan) {
+        JOptionPane.showMessageDialog(this, pesan, "Kesalahan",
+                JOptionPane.ERROR_MESSAGE);
+    }
+
+    public boolean konfirmasi(String pertanyaan) {
+        return JOptionPane.showConfirmDialog(this, pertanyaan, "Konfirmasi",
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+    }
+
+    /**
+     * Creates new form PanelPeminjaman
+     */
+    private static class PenampilPilihan extends DefaultListCellRenderer {
+
+        @Override
+        public java.awt.Component getListCellRendererComponent(JList<?> list, Object nilai,
+                int indeks, boolean dipilih, boolean fokus) {
+            String teks = "";
+            if (nilai instanceof Anggota a) {
+                teks = a.npm() + "  " + a.nama();
+            } else if (nilai instanceof Buku b) {
+                teks = b.kode() + "  " + b.judul() + " (stok " + b.stok() + ")";
+            }
+            return super.getListCellRendererComponent(list, teks, indeks, dipilih, fokus);
+        }
+    }
+
+    public PanelPeminjaman() {
+        initComponents();
+
+        // Kode tambahan yang tidak tersedia di jendela Properties
+        peminjamanBaruLabel.putClientProperty("FlatLaf.styleClass", "h4");
+        belumKembaliLabel.putClientProperty("FlatLaf.styleClass", "h4");
+        anggotaCombo.setRenderer(new PenampilPilihan());
+        bukuCombo.setRenderer(new PenampilPilihan());
+        tanggalPinjamField.putClientProperty("JTextField.placeholderText", "dd/mm/yyyy");
+        tanggalKembaliField.putClientProperty("JTextField.placeholderText", "dd/mm/yyyy");
+        peminjamanTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        peminjamanTable.setDefaultRenderer(Long.class, new RupiahRenderer());
+        peminjamanTable.getColumnModel().getColumn(0).setPreferredWidth(40);
+        peminjamanTable.getColumnModel().getColumn(4).setPreferredWidth(220);
+// Tombol Kembalikan hanya aktif jika ada baris yang dipilih
+        peminjamanTable.getSelectionModel().addListSelectionListener(
+                e -> kembalikanButton.setEnabled(peminjamanTable.getSelectedRow() >= 0));
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        atasPanel = new javax.swing.JPanel();
+        peminjamanBaruLabel = new javax.swing.JLabel();
+        formPanel = new javax.swing.JPanel();
+        anggotaLabel = new javax.swing.JLabel();
+        anggotaCombo = new javax.swing.JComboBox<>();
+        bukuLabel = new javax.swing.JLabel();
+        tanggalPinjamlabel = new javax.swing.JLabel();
+        bukuCombo = new javax.swing.JComboBox<>();
+        pinjamButton = new javax.swing.JButton();
+        tanggalPinjamField = new javax.swing.JTextField();
+        tengahPanel = new javax.swing.JPanel();
+        belumKembaliLabel = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        peminjamanTable = new javax.swing.JTable();
+        bawahPanel = new javax.swing.JPanel();
+        kembaliPanel = new javax.swing.JPanel();
+        tanggalKembaliLabel = new javax.swing.JLabel();
+        tanggalKembaliField = new javax.swing.JTextField();
+        kembalikanButton = new javax.swing.JButton();
+        statusLabel = new javax.swing.JLabel();
+
+        setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setLayout(new java.awt.BorderLayout(0, 16));
+
+        atasPanel.setLayout(new java.awt.BorderLayout(0, 6));
+
+        peminjamanBaruLabel.setText("  ");
+        atasPanel.add(peminjamanBaruLabel, java.awt.BorderLayout.CENTER);
+
+        formPanel.setLayout(new java.awt.GridBagLayout());
+
+        anggotaLabel.setText("Anggota");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        formPanel.add(anggotaLabel, gridBagConstraints);
+
+        anggotaCombo.setModel(new javax.swing.DefaultComboBoxModel<>());
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        formPanel.add(anggotaCombo, gridBagConstraints);
+
+        bukuLabel.setText("Buku");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        formPanel.add(bukuLabel, gridBagConstraints);
+
+        tanggalPinjamlabel.setText("Tanggal Pinjam");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 2;
+        gridBagConstraints.gridy = 0;
+        formPanel.add(tanggalPinjamlabel, gridBagConstraints);
+
+        bukuCombo.setModel(new javax.swing.DefaultComboBoxModel<>()
+        );
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 1;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.weightx = 1.0;
+        formPanel.add(bukuCombo, gridBagConstraints);
+
+        pinjamButton.setText("Pinjam");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 1;
+        formPanel.add(pinjamButton, gridBagConstraints);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 3;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        formPanel.add(tanggalPinjamField, gridBagConstraints);
+
+        atasPanel.add(formPanel, java.awt.BorderLayout.PAGE_END);
+
+        add(atasPanel, java.awt.BorderLayout.PAGE_START);
+
+        tengahPanel.setLayout(new java.awt.BorderLayout(0, 6));
+
+        belumKembaliLabel.setText("Belum Kembali");
+        tengahPanel.add(belumKembaliLabel, java.awt.BorderLayout.NORTH);
+
+        peminjamanTable.setModel(model
+        );
+        jScrollPane1.setViewportView(peminjamanTable);
+
+        tengahPanel.add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        bawahPanel.setLayout(new java.awt.BorderLayout(0, 8));
+
+        kembaliPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        tanggalKembaliLabel.setText("Tanggal Kembali");
+        kembaliPanel.add(tanggalKembaliLabel);
+        kembaliPanel.add(tanggalKembaliField);
+
+        kembalikanButton.setText("Kembalikan");
+        kembalikanButton.setEnabled(false);
+        kembaliPanel.add(kembalikanButton);
+
+        statusLabel.setText(" ");
+        kembaliPanel.add(statusLabel);
+
+        bawahPanel.add(kembaliPanel, java.awt.BorderLayout.PAGE_END);
+
+        tengahPanel.add(bawahPanel, java.awt.BorderLayout.PAGE_END);
+
+        add(tengahPanel, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JComboBox<id.ac.uniska.pbo2.siperpus.model.Anggota> anggotaCombo;
+    private javax.swing.JLabel anggotaLabel;
+    private javax.swing.JPanel atasPanel;
+    private javax.swing.JPanel bawahPanel;
+    private javax.swing.JLabel belumKembaliLabel;
+    private javax.swing.JComboBox<id.ac.uniska.pbo2.siperpus.model.Buku> bukuCombo;
+    private javax.swing.JLabel bukuLabel;
+    private javax.swing.JPanel formPanel;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JPanel kembaliPanel;
+    private javax.swing.JButton kembalikanButton;
+    private javax.swing.JLabel peminjamanBaruLabel;
+    private javax.swing.JTable peminjamanTable;
+    private javax.swing.JButton pinjamButton;
+    private javax.swing.JLabel statusLabel;
+    private javax.swing.JTextField tanggalKembaliField;
+    private javax.swing.JLabel tanggalKembaliLabel;
+    private javax.swing.JTextField tanggalPinjamField;
+    private javax.swing.JLabel tanggalPinjamlabel;
+    private javax.swing.JPanel tengahPanel;
+    // End of variables declaration//GEN-END:variables
+}
